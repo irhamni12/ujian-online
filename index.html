@@ -3,45 +3,131 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aplikasi Ujian Sekolah - MTs/SMP</title>
+  <title>Aplikasi Ujian Sekolah - Panel Guru</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #f0f4f8; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #1e293b; }
-    .card { background: #fff; width: 100%; max-width: 650px; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
-    h1, h2 { margin-top: 0; color: #0f766e; text-align: center; }
+    body { background: #f0f4f8; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; color: #1e293b; }
+    .card { background: #fff; width: 100%; max-width: 780px; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+    h1, h2, h3 { margin-top: 0; color: #0f766e; }
+    h1, h2 { text-align: center; }
     .header-info { display: flex; justify-content: space-between; align-items: center; background: #e6fffa; padding: 10px 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; color: #0f766e; border: 1px solid #99f6e4; }
-    input[type="text"], select { width: 100%; padding: 12px; margin: 8px 0 16px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
-    button { width: 100%; padding: 12px; background: #0f766e; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    label { display: block; font-weight: 600; margin-top: 8px; font-size: 14px; }
+    input[type="text"], input[type="password"], select, textarea { width: 100%; padding: 10px 12px; margin: 6px 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
+    textarea { min-height: 70px; resize: vertical; }
+    button { width: 100%; padding: 11px 14px; background: #0f766e; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.2s; }
     button:hover { background: #115e59; }
-    button.secondary { background: #64748b; margin-top: 10px; }
+    button.secondary { background: #64748b; }
+    button.secondary:hover { background: #475569; }
+    button.danger { background: #dc2626; width: auto; padding: 6px 12px; font-size: 13px; }
+    button.danger:hover { background: #b91c1c; }
+    button.outline { background: #fff; color: #0f766e; border: 2px solid #0f766e; margin-top: 10px; }
+    button.outline:hover { background: #f0fdfa; }
     .option { display: block; padding: 12px; margin: 8px 0; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: 0.2s; }
     .option:hover { background: #f8fafc; }
     .option.selected { border-color: #0f766e; background: #f0fdfa; font-weight: 600; }
-    .nav-btns { display: flex; gap: 10px; margin-top: 20px; }
+    .nav-btns, .toolbar { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .toolbar > * { flex: 1 1 150px; }
     .hidden { display: none; }
     .score-box { text-align: center; font-size: 48px; font-weight: bold; color: #0f766e; margin: 15px 0; }
     .warning-text { color: #dc2626; font-size: 14px; text-align: center; margin-top: 10px; font-weight: bold; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .soal-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+    .soal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .badge { display: inline-block; background: #ccfbf1; color: #0f766e; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 999px; margin-top: 6px; }
+    .note { font-size: 13px; color: #475569; background: #f1f5f9; padding: 10px 12px; border-radius: 8px; margin-top: 10px; }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <!-- HALAMAN LOGIN -->
+    <!-- HALAMAN LOGIN SISWA -->
     <div id="login-screen">
       <h1>Ujian Online Sekolah</h1>
       <p style="text-align: center; color: #64748b;">Silakan isi data diri sebelum memulai ujian.</p>
-      
+
       <label for="nama">Nama Lengkap</label>
-      <input type="text" id="nama" placeholder="Masukkan nama lengkap..." required>
-      
+      <input type="text" id="nama" placeholder="Masukkan nama lengkap...">
+
       <label for="kelas">Kelas</label>
       <select id="kelas">
         <option value="VII">Kelas VII</option>
         <option value="VIII">Kelas VIII</option>
         <option value="IX">Kelas IX</option>
       </select>
-      
+
+      <p id="bank-info" style="font-size: 13px; color: #0f766e; font-weight: 600; margin-bottom: 10px;"></p>
+
       <button onclick="mulaiUjian()">Mulai Ujian</button>
+      <button class="outline" onclick="bukaModalGuru()">Panel Guru (Kelola Soal / JSON / CSV)</button>
+    </div>
+
+    <!-- LOGIN PIN GURU -->
+    <div id="teacher-login-screen" class="hidden">
+      <h2>Masuk Panel Guru</h2>
+      <label for="pin-guru">PIN Guru</label>
+      <input type="password" id="pin-guru" placeholder="Masukkan PIN (default: 1234)">
+      <div class="nav-btns">
+        <button class="secondary" onclick="kembaliKeLogin()">Batal</button>
+        <button onclick="verifikasiGuru()">Masuk</button>
+      </div>
+      <div id="pin-error" class="warning-text"></div>
+    </div>
+
+    <!-- PANEL GURU -->
+    <div id="teacher-screen" class="hidden">
+      <div class="header-info">
+        <span>Panel Guru — Bank Soal (<span id="jumlah-soal-label">0</span> soal)</span>
+        <button class="secondary" style="width:auto; padding:6px 12px; font-size:13px;" onclick="kembaliKeLogin()">Keluar</button>
+      </div>
+
+      <h3>Tambah Soal Baru</h3>
+      <label for="input-tanya">Pertanyaan</label>
+      <textarea id="input-tanya" placeholder="Tulis pertanyaan ujian..."></textarea>
+
+      <div class="grid-2">
+        <div>
+          <label for="opsi-a">Opsi A</label>
+          <input type="text" id="opsi-a" placeholder="Pilihan A">
+        </div>
+        <div>
+          <label for="opsi-b">Opsi B</label>
+          <input type="text" id="opsi-b" placeholder="Pilihan B">
+        </div>
+        <div>
+          <label for="opsi-c">Opsi C</label>
+          <input type="text" id="opsi-c" placeholder="Pilihan C">
+        </div>
+        <div>
+          <label for="opsi-d">Opsi D</label>
+          <input type="text" id="opsi-d" placeholder="Pilihan D">
+        </div>
+      </div>
+
+      <label for="input-kunci">Kunci Jawaban</label>
+      <select id="input-kunci">
+        <option value="0">A</option>
+        <option value="1">B</option>
+        <option value="2">C</option>
+        <option value="3">D</option>
+      </select>
+
+      <button onclick="tambahSoal()">Simpan Soal</button>
+
+      <div class="toolbar">
+        <button class="outline" onclick="eksporJSON()">Ekspor JSON</button>
+        <button class="outline" onclick="eksporCSV()">Ekspor CSV</button>
+        <button class="outline" onclick="document.getElementById('file-import').click()">Impor JSON / CSV</button>
+        <button class="secondary" onclick="resetDefaultSoal()">Reset Default</button>
+      </div>
+      <input type="file" id="file-import" accept=".json,.csv" class="hidden" onchange="tanganiImporFile(event)">
+
+      <div class="note">
+        Format CSV: <code>pertanyaan,opsi_a,opsi_b,opsi_c,opsi_d,kunci</code> (kolom <code>kunci</code> boleh <code>A/B/C/D</code> atau <code>0/1/2/3</code>). Data tersimpan di <code>localStorage</code> browser ini saja.
+      </div>
+
+      <h3 style="margin-top: 20px;">Daftar Soal</h3>
+      <div id="daftar-soal-guru"></div>
     </div>
 
     <!-- HALAMAN UJIAN -->
@@ -50,12 +136,12 @@
         <span id="info-siswa">Siswa</span>
         <span id="timer">Waktu: 10:00</span>
       </div>
-      
+
       <h3 id="question-number">Soal 1 dari 5</h3>
       <p id="question-text" style="font-size: 18px; line-height: 1.5;"></p>
-      
+
       <div id="options-container"></div>
-      
+
       <div class="nav-btns">
         <button id="prev-btn" class="secondary" onclick="pindahSoal(-1)">Sebelumnya</button>
         <button id="next-btn" onclick="pindahSoal(1)">Berikutnya</button>
@@ -76,56 +162,259 @@
   </div>
 
   <script>
-    // --- DATA SOAL (Silakan ubah sesuai kebutuhan) ---
-    const daftarSoal = [
-      {
-        tanya: "Apa ibu kota Provinsi Aceh?",
-        opsi: ["Meulaboh", "Banda Aceh", "Lhokseumawe", "Langsa"],
-        kunci: 1 // Indeks dimulai dari 0 (0=A, 1=B, 2=C, 3=D)
-      },
-      {
-        tanya: "Hasil dari 12 × 8 - 16 adalah...",
-        opsi: ["70", "80", "84", "96"],
-        kunci: 1
-      },
-      {
-        tanya: "Bahasa Inggris dari kata 'Pendidikan' adalah...",
-        opsi: ["School", "Teacher", "Education", "Student"],
-        kunci: 2
-      },
-      {
-        tanya: "Perangkat lunak yang digunakan untuk menjalankan kode PHP secara lokal di komputer adalah...",
-        opsi: ["Microsoft Word", "XAMPP", "Adobe Photoshop", "WinRAR"],
-        kunci: 1
-      },
-      {
-        tanya: "Gas yang dibutuhkan tumbuhan untuk proses fotosintesis adalah...",
-        opsi: ["Oksigen", "Nitrogen", "Karbon dioksida", "Hidrogen"],
-        kunci: 2
-      }
+    const PIN_GURU = "1234"; // Ganti sebelum digunakan
+    const STORAGE_KEY = "bank_soal_ujian_v1";
+
+    const soalDefault = [
+      { tanya: "Apa ibu kota Provinsi Aceh?", opsi: ["Meulaboh", "Banda Aceh", "Lhokseumawe", "Langsa"], kunci: 1 },
+      { tanya: "Hasil dari 12 × 8 - 16 adalah...", opsi: ["70", "80", "84", "96"], kunci: 1 },
+      { tanya: "Bahasa Inggris dari kata 'Pendidikan' adalah...", opsi: ["School", "Teacher", "Education", "Student"], kunci: 2 },
+      { tanya: "Perangkat lunak yang digunakan untuk menjalankan kode PHP secara lokal di komputer adalah...", opsi: ["Microsoft Word", "XAMPP", "Adobe Photoshop", "WinRAR"], kunci: 1 },
+      { tanya: "Gas yang dibutuhkan tumbuhan untuk proses fotosintesis adalah...", opsi: ["Oksigen", "Nitrogen", "Karbon dioksida", "Hidrogen"], kunci: 2 }
     ];
 
-    // --- PENGATURAN WAKTU ---
-    let sisaWaktu = 600; // Dalam detik (600 detik = 10 menit)
-    
+    function muatSoal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...soalDefault];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...soalDefault];
+      } catch {
+        return [...soalDefault];
+      }
+    }
+
+    function simpanSoal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(daftarSoal));
+      perbaruiInfoBank();
+    }
+
+    let daftarSoal = muatSoal();
+    let sisaWaktu = 600;
     let indexSoal = 0;
-    let jawabanSiswa = new Array(daftarSoal.length).fill(null);
+    let jawabanSiswa = [];
     let intervalTimer;
     let jumlahPindahTab = 0;
     let ujianBerjalan = false;
 
+    function perbaruiInfoBank() {
+      document.getElementById("bank-info").textContent = `Bank soal aktif: ${daftarSoal.length} soal`;
+      const label = document.getElementById("jumlah-soal-label");
+      if (label) label.textContent = daftarSoal.length;
+    }
+
+    function sembunyikanSemua() {
+      ["login-screen", "teacher-login-screen", "teacher-screen", "quiz-screen", "result-screen"]
+        .forEach(id => document.getElementById(id).classList.add("hidden"));
+    }
+
+    function kembaliKeLogin() {
+      sembunyikanSemua();
+      document.getElementById("login-screen").classList.remove("hidden");
+      perbaruiInfoBank();
+    }
+
+    function bukaModalGuru() {
+      document.getElementById("pin-guru").value = "";
+      document.getElementById("pin-error").textContent = "";
+      sembunyikanSemua();
+      document.getElementById("teacher-login-screen").classList.remove("hidden");
+    }
+
+    function verifikasiGuru() {
+      const pin = document.getElementById("pin-guru").value.trim();
+      if (pin !== PIN_GURU) {
+        document.getElementById("pin-error").textContent = "PIN guru salah.";
+        return;
+      }
+      sembunyikanSemua();
+      document.getElementById("teacher-screen").classList.remove("hidden");
+      renderDaftarSoalGuru();
+    }
+
+    function renderDaftarSoalGuru() {
+      perbaruiInfoBank();
+      const wrap = document.getElementById("daftar-soal-guru");
+      wrap.innerHTML = "";
+
+      daftarSoal.forEach((s, idx) => {
+        const div = document.createElement("div");
+        div.className = "soal-item";
+        const hurufKunci = String.fromCharCode(65 + s.kunci);
+        div.innerHTML = `
+          <div class="soal-top">
+            <div>
+              <strong>${idx + 1}. ${escapeHTML(s.tanya)}</strong>
+              <div style="font-size:14px; color:#334155; margin-top:6px;">
+                A. ${escapeHTML(s.opsi[0])} | B. ${escapeHTML(s.opsi[1])} | C. ${escapeHTML(s.opsi[2])} | D. ${escapeHTML(s.opsi[3])}
+              </div>
+              <span class="badge">Kunci: ${hurufKunci}</span>
+            </div>
+            <button class="danger" onclick="hapusSoal(${idx})">Hapus</button>
+          </div>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    function tambahSoal() {
+      const tanya = document.getElementById("input-tanya").value.trim();
+      const opsi = [
+        document.getElementById("opsi-a").value.trim(),
+        document.getElementById("opsi-b").value.trim(),
+        document.getElementById("opsi-c").value.trim(),
+        document.getElementById("opsi-d").value.trim()
+      ];
+      const kunci = Number(document.getElementById("input-kunci").value);
+
+      if (!tanya || opsi.some(o => !o)) {
+        alert("Pertanyaan dan seluruh opsi A–D wajib diisi.");
+        return;
+      }
+
+      daftarSoal.push({ tanya, opsi, kunci });
+      simpanSoal();
+      ["input-tanya", "opsi-a", "opsi-b", "opsi-c", "opsi-d"].forEach(id => document.getElementById(id).value = "");
+      renderDaftarSoalGuru();
+    }
+
+    function hapusSoal(idx) {
+      if (daftarSoal.length <= 1) {
+        alert("Minimal harus ada 1 soal.");
+        return;
+      }
+      if (!confirm("Hapus soal ini?")) return;
+      daftarSoal.splice(idx, 1);
+      simpanSoal();
+      renderDaftarSoalGuru();
+    }
+
+    function resetDefaultSoal() {
+      if (!confirm("Kembalikan bank soal ke daftar bawaan?")) return;
+      daftarSoal = [...soalDefault];
+      simpanSoal();
+      renderDaftarSoalGuru();
+    }
+
+    function unduhFile(namaFile, konten, tipe) {
+      const blob = new Blob([konten], { type: tipe });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = namaFile;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function eksporJSON() {
+      unduhFile("bank-soal.json", JSON.stringify(daftarSoal, null, 2), "application/json");
+    }
+
+    function csvEscape(v) {
+      const s = String(v ?? "");
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function eksporCSV() {
+      const header = "pertanyaan,opsi_a,opsi_b,opsi_c,opsi_d,kunci";
+      const rows = daftarSoal.map(s => [
+        s.tanya, s.opsi[0], s.opsi[1], s.opsi[2], s.opsi[3], String.fromCharCode(65 + s.kunci)
+      ].map(csvEscape).join(","));
+      unduhFile("bank-soal.csv", [header, ...rows].join("\n"), "text/csv;charset=utf-8;");
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cur = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes && ch === '"' && next === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === "," && !inQuotes) { row.push(cur.trim()); cur = ""; }
+        else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(cur.trim());
+          if (row.some(c => c !== "")) rows.push(row);
+          row = []; cur = "";
+        } else { cur += ch; }
+      }
+      if (cur || row.length) { row.push(cur.trim()); rows.push(row); }
+      return rows;
+    }
+
+    function normalisasiKunci(val) {
+      const v = String(val ?? "").trim().toUpperCase();
+      if (["A", "0"].includes(v)) return 0;
+      if (["B", "1"].includes(v)) return 1;
+      if (["C", "2"].includes(v)) return 2;
+      if (["D", "3"].includes(v)) return 3;
+      return 0;
+    }
+
+    function tanganiImporFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || "");
+          let hasil = [];
+          if (file.name.toLowerCase().endsWith(".json")) {
+            const data = JSON.parse(text);
+            if (!Array.isArray(data) || !data.length) throw new Error("JSON kosong");
+            hasil = data.map(item => ({
+              tanya: String(item.tanya || "").trim(),
+              opsi: [0, 1, 2, 3].map(i => String((item.opsi || [])[i] || "").trim()),
+              kunci: normalisasiKunci(item.kunci)
+            }));
+          } else {
+            const rows = parseCSV(text);
+            const start = (rows[0]?.[0] || "").toLowerCase().includes("pertanyaan") ? 1 : 0;
+            hasil = rows.slice(start).map(r => ({
+              tanya: r[0] || "",
+              opsi: [r[1] || "", r[2] || "", r[3] || "", r[4] || ""],
+              kunci: normalisasiKunci(r[5])
+            }));
+          }
+          hasil = hasil.filter(s => s.tanya && s.opsi.every(Boolean));
+          if (!hasil.length) throw new Error("Tidak ada soal valid");
+          daftarSoal = hasil;
+          simpanSoal();
+          renderDaftarSoalGuru();
+          alert(`Berhasil mengimpor ${daftarSoal.length} soal.`);
+        } catch (err) {
+          alert("Gagal impor file: " + err.message);
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
     function mulaiUjian() {
-      const nama = document.getElementById('nama').value.trim();
-      const kelas = document.getElementById('kelas').value;
+      const nama = document.getElementById("nama").value.trim();
+      const kelas = document.getElementById("kelas").value;
       if (!nama) {
         alert("Harap masukkan nama lengkap terlebih dahulu!");
         return;
       }
+      if (!daftarSoal.length) {
+        alert("Bank soal masih kosong.");
+        return;
+      }
 
-      document.getElementById('info-siswa').textContent = `${nama} (${kelas})`;
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('quiz-screen').classList.remove('hidden');
-      
+      indexSoal = 0;
+      jawabanSiswa = new Array(daftarSoal.length).fill(null);
+      jumlahPindahTab = 0;
+      sisaWaktu = 600;
+      document.getElementById("warning-msg").textContent = "";
+      document.getElementById("info-siswa").textContent = `${nama} (${kelas})`;
+
+      sembunyikanSemua();
+      document.getElementById("quiz-screen").classList.remove("hidden");
       ujianBerjalan = true;
       tampilkanSoal();
       mulaiTimer();
@@ -133,15 +422,15 @@
 
     function tampilkanSoal() {
       const soal = daftarSoal[indexSoal];
-      document.getElementById('question-number').textContent = `Soal ${indexSoal + 1} dari ${daftarSoal.length}`;
-      document.getElementById('question-text').textContent = soal.tanya;
+      document.getElementById("question-number").textContent = `Soal ${indexSoal + 1} dari ${daftarSoal.length}`;
+      document.getElementById("question-text").textContent = soal.tanya;
 
-      const container = document.getElementById('options-container');
-      container.innerHTML = '';
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
 
       soal.opsi.forEach((teks, i) => {
-        const div = document.createElement('div');
-        div.className = 'option' + (jawabanSiswa[indexSoal] === i ? ' selected' : '');
+        const div = document.createElement("div");
+        div.className = "option" + (jawabanSiswa[indexSoal] === i ? " selected" : "");
         div.textContent = `${String.fromCharCode(65 + i)}. ${teks}`;
         div.onclick = () => {
           jawabanSiswa[indexSoal] = i;
@@ -150,14 +439,10 @@
         container.appendChild(div);
       });
 
-      document.getElementById('prev-btn').disabled = indexSoal === 0;
-      if (indexSoal === daftarSoal.length - 1) {
-        document.getElementById('next-btn').classList.add('hidden');
-        document.getElementById('finish-btn').classList.remove('hidden');
-      } else {
-        document.getElementById('next-btn').classList.remove('hidden');
-        document.getElementById('finish-btn').classList.add('hidden');
-      }
+      document.getElementById("prev-btn").disabled = indexSoal === 0;
+      const isLast = indexSoal === daftarSoal.length - 1;
+      document.getElementById("next-btn").classList.toggle("hidden", isLast);
+      document.getElementById("finish-btn").classList.toggle("hidden", !isLast);
     }
 
     function pindahSoal(arah) {
@@ -166,12 +451,12 @@
     }
 
     function mulaiTimer() {
+      clearInterval(intervalTimer);
       intervalTimer = setInterval(() => {
         sisaWaktu--;
-        const menit = Math.floor(sisaWaktu / 60).toString().padStart(2, '0');
-        const detik = (sisaWaktu % 60).toString().padStart(2, '0');
-        document.getElementById('timer').textContent = `Waktu: ${menit}:${detik}`;
-
+        const menit = Math.floor(sisaWaktu / 60).toString().padStart(2, "0");
+        const detik = (sisaWaktu % 60).toString().padStart(2, "0");
+        document.getElementById("timer").textContent = `Waktu: ${menit}:${detik}`;
         if (sisaWaktu <= 0) {
           clearInterval(intervalTimer);
           selesaiUjian();
@@ -181,9 +466,7 @@
 
     function konfirmasiSelesai() {
       const belumDijawab = jawabanSiswa.filter(j => j === null).length;
-      if (belumDijawab > 0) {
-        if (!confirm(`Masih ada ${belumDijawab} soal yang belum dijawab. Yakin ingin mengumpulkan?`)) return;
-      }
+      if (belumDijawab > 0 && !confirm(`Masih ada ${belumDijawab} soal yang belum dijawab. Yakin ingin mengumpulkan?`)) return;
       selesaiUjian();
     }
 
@@ -197,27 +480,27 @@
       });
 
       const nilai = Math.round((benar / daftarSoal.length) * 100);
-      const nama = document.getElementById('nama').value.trim();
-      const kelas = document.getElementById('kelas').value;
+      const nama = document.getElementById("nama").value.trim();
+      const kelas = document.getElementById("kelas").value;
 
-      document.getElementById('quiz-screen').classList.add('hidden');
-      document.getElementById('result-screen').classList.remove('hidden');
-      document.getElementById('result-identity').textContent = `${nama} - Kelas ${kelas}`;
-      document.getElementById('final-score').textContent = nilai;
-      document.getElementById('result-detail').textContent = `Benar: ${benar} | Salah/Kosong: ${daftarSoal.length - benar}`;
-      
-      if (jumlahPindahTab > 0) {
-        document.getElementById('cheat-summary').textContent = `Catatan: Terdeteksi pindah tab sebanyak ${jumlahPindahTab} kali.`;
-      }
+      sembunyikanSemua();
+      document.getElementById("result-screen").classList.remove("hidden");
+      document.getElementById("result-identity").textContent = `${nama} - Kelas ${kelas}`;
+      document.getElementById("final-score").textContent = nilai;
+      document.getElementById("result-detail").textContent = `Benar: ${benar} | Salah/Kosong: ${daftarSoal.length - benar}`;
+      document.getElementById("cheat-summary").textContent = jumlahPindahTab > 0
+        ? `Catatan: Terdeteksi pindah tab sebanyak ${jumlahPindahTab} kali.`
+        : "";
     }
 
-    // Deteksi pindah tab / minimize browser
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && ujianBerjalan) {
         jumlahPindahTab++;
-        document.getElementById('warning-msg').textContent = `Peringatan! Anda keluar dari halaman ujian (${jumlahPindahTab}x).`;
+        document.getElementById("warning-msg").textContent = `Peringatan! Anda keluar dari halaman ujian (${jumlahPindahTab}x).`;
       }
     });
+
+    perbaruiInfoBank();
   </script>
 </body>
 </html>
